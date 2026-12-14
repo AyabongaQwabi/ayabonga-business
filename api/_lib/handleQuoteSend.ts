@@ -6,6 +6,7 @@ import {
   getFounderNurtureSequence,
   scheduleAtDaysFromNow,
 } from './founderNurtureEmails';
+import { messageCustomer, notifyOwner } from './whatsapp';
 import { persistQuoteLead } from './leads/captureLead';
 import { getResendFromAddress } from './emailFrom';
 
@@ -34,7 +35,7 @@ export function parseQuoteSendBody(
 ): SendQuoteRequestBody | null {
   if (!raw) return null;
 
-  const { name, email, founderStage, projectDetails, quote } = raw;
+  const { name, email, phone, founderStage, projectDetails, quote } = raw;
 
   if (!email || !name || !quote || typeof quote !== 'object') {
     return null;
@@ -60,6 +61,7 @@ export function parseQuoteSendBody(
   return {
     name: String(name).trim(),
     email: String(email).trim().toLowerCase(),
+    phone: typeof phone === 'string' ? phone.trim().slice(0, 20) : '',
     founderStage: stage,
     projectDetails: details,
     quote: quoteObj,
@@ -256,6 +258,20 @@ export async function handleQuoteSend(
     } else {
       console.log('[handleQuoteSend] Internal notification email sent successfully.');
     }
+
+    // The customer gets a fixed message (never their own text), at most one per number a day.
+    const firstName = body.name.split(/\s+/)[0].replace(/[^\p{L}'-]/gu, '').slice(0, 30);
+    const today = new Date().toISOString().slice(0, 10);
+    await Promise.all([
+      notifyOwner(
+        `New quote request on business.qwabi.co.za\n${body.name}\n${body.email}\n${body.phone || 'no number given'}\nEstimate: R${body.quote.totals.adjustedPriceZar}\n\n${body.projectDetails.slice(0, 600)}`,
+      ),
+      messageCustomer(
+        body.phone,
+        `Hi ${firstName || 'there'}, thanks for your quote request on business.qwabi.co.za. I have emailed you the summary and will be in touch.\n\nAyabonga`,
+        `quote:${body.phone}:${today}`,
+      ),
+    ]);
 
     console.log('[handleQuoteSend] 5. Persisting quote lead to Blob storage...');
     try {

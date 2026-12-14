@@ -3,6 +3,7 @@ import type { SendQuoteRequestBody } from '../types';
 import type { BudgetBand, LeadCaptureRequestBody, LeadRecord } from './types';
 import { checkRateLimit, createLead, hasBlobToken } from './blobStore';
 import { buildCaptureNotifyEmail } from './notifyEmail';
+import { notifyOwner } from '../whatsapp';
 
 const NOTIFY_TO = process.env.NOTIFY_EMAIL || 'ayabonga@qwabi.co.za';
 const FROM =
@@ -159,6 +160,11 @@ export async function handleLeadCapture(
       }
     }
   }
+
+  await notifyOwner(
+    `New lead on business.qwabi.co.za (${body.formType})\n${body.name}\n${body.email}${body.company ? `\n${body.company}` : ''}\n\n${body.message.slice(0, 600)}`,
+    `lead:${lead.id}`,
+  );
 
   return { status: 200, body: { ok: true, id: lead.id } };
 }

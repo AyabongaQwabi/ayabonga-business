@@ -332,6 +332,7 @@ export default function GetAQuote({ trustStats = null }) {
   const [buildRequestForm, setBuildRequestForm] = useState({
     name: '',
     email: '',
+    phone: '',
     projectDetails: '',
   });
   const [submitLoading, setSubmitLoading] = useState(false);
@@ -545,6 +546,7 @@ export default function GetAQuote({ trustStats = null }) {
         body: JSON.stringify({
           name: buildRequestForm.name.trim(),
           email: buildRequestForm.email.trim(),
+          phone: (buildRequestForm.phone ?? '').trim(),
           founderStage,
           projectDetails: notes,
           quote,
@@ -1303,6 +1305,23 @@ export default function GetAQuote({ trustStats = null }) {
                     required
                   />
                   <FieldError id="build-email-error" message={fieldErrors.email} />
+                </div>
+                <div>
+                  <Label htmlFor="build-phone" className="text-text-primary">
+                    WhatsApp number (optional)
+                  </Label>
+                  <input
+                    id="build-phone"
+                    type="tel"
+                    autoComplete="tel"
+                    value={buildRequestForm.phone ?? ''}
+                    onChange={(e) =>
+                      setBuildRequestForm((p) => ({ ...p, phone: e.target.value }))
+                    }
+                    placeholder="082 123 4567"
+                    className={cn(formInputCls(false), 'mt-1')}
+                  />
+                  <p className="mt-1 text-xs opacity-70">Add it if you want a reply on WhatsApp.</p>
                 </div>
                 <div>
                   <Label htmlFor="build-details" className="text-text-primary">

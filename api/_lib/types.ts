@@ -26,6 +26,8 @@ export type QuotePayload = {
 export type SendQuoteRequestBody = {
   name: string;
   email: string;
+  /** Optional: the visitor asked to be contacted on WhatsApp. */
+  phone?: string;
   founderStage: FounderStage;
   projectDetails: string;
   quote: QuotePayload;
